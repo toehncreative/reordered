@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>Reordered</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100svh;padding:32px 16px max(32px,env(safe-area-inset-bottom));background:#fcfcfb;color:#1b2230;font:400 18px/28px Figtree,system-ui,sans-serif;display:flex;justify-content:center}
+main{width:100%;max-width:420px;display:flex;flex-direction:column;text-align:center}
+.orta{flex:1 0 auto;padding:16px 0;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:24px}
+img{display:block;border-radius:28px}
+h1{margin:0;font-size:32px;font-weight:700;line-height:40px;text-wrap:balance;overflow-wrap:anywhere}
+p{margin:8px 0 0;color:#525b6b}
+.not{margin:0;padding:16px 20px;border-radius:16px;background:#e3ecfb;color:#1b2230;font-weight:600;text-wrap:balance}
+.dugme{display:flex;flex-direction:column;gap:12px}
+.dugme>*{min-height:52px;padding:12px 16px;border:0;border-radius:16px;background:#e6eaf0;color:#1b2230;font:600 16px/28px Figtree,system-ui,sans-serif;text-decoration:none;cursor:pointer}
+.dugme .ana{background:#1d5bd1;color:#fff}
+.dugme>:focus-visible{outline:3px solid #1d5bd1;outline-offset:3px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<div class="orta"><img src="simge.png" alt="Reordered" width="120" height="120"><div><h1 id="baslik"></h1><p id="alt"></p></div><p class="not" id="not"></p></div>
+<div class="dugme"><a class="ana" id="ac"></a><a id="indir"></a><button type="button" id="kopya"></button></div>
+</main>
+<script>
+// adres ve anahtar app/www/sunucu.js ile aynı; indir: App Store ya da TestFlight adresi
+const AYAR = { adres: 'https://yfpxjlvzujordpgrqqoi.supabase.co', anahtar: 'sb_publishable_SDwKiB4nikNH9TIuGmQbsA__WXxpBzW', indir: '' };
+const tr = (navigator.language || 'tr').toLowerCase().startsWith('tr');
+const Y = tr ? { baslik: 'Arkadaşın seni grubuna çağırıyor', adli: (k, a) => `${k} seni “${a}” grubuna çağırıyor`, alt: 'Reordered yüklüyse hemen katıl.', not: 'Yeni indirdiysen bu sayfaya dön, “Oyunda aç”a dokun.', ac: 'Oyunda aç', indir: 'Oyunu indir', kopya: 'Daveti kopyala', tamam: 'Kopyalandı', yok: 'Bu davet artık geçerli değil', iste: 'Arkadaşından yenisini iste.' }
+  : { baslik: 'Your friend invites you to a group', adli: (k, a) => `${k} invites you to “${a}”`, alt: 'Already have Reordered? Join right away.', not: 'Just installed it? Come back here and tap “Open in the game”.', ac: 'Open in the game', indir: 'Get the game', kopya: 'Copy invite', tamam: 'Copied', yok: 'This invite no longer works', iste: 'Ask your friend for a new one.' };
+const $ = (id) => document.getElementById(id), kod = (/^[0-9a-f]{32}$/.exec(new URLSearchParams(location.search).get('g') || '') || [])[0];
+document.documentElement.lang = tr ? 'tr' : 'en';
+for (const [id, m] of [['baslik', Y.baslik], ['alt', Y.alt], ['not', Y.not], ['ac', Y.ac], ['indir', Y.indir], ['kopya', Y.kopya]]) $(id).textContent = m;
+$('ac').href = `reordered://davet?g=${kod}`; if (AYAR.indir) $('indir').href = AYAR.indir; else $('indir').hidden = true;
+$('kopya').onclick = async () => { try { await navigator.clipboard.writeText(location.href); $('kopya').textContent = Y.tamam; } catch (e) { /* pano kapalı */ } };
+const gecersiz = () => { $('baslik').textContent = Y.yok; $('alt').textContent = Y.iste; $('not').hidden = $('ac').hidden = $('indir').hidden = $('kopya').hidden = true; };
+if (!kod) gecersiz();
+else if (AYAR.adres) fetch(`${AYAR.adres}/rest/v1/rpc/r_davet_bak`, { method: 'POST', headers: { apikey: AYAR.anahtar, 'Content-Type': 'application/json' }, body: JSON.stringify({ p_kod: kod }) })
+  .then((c) => (c.ok ? c.json() : undefined)).then((d) => { if (d === null) gecersiz(); else if (d) $('baslik').textContent = Y.adli(d.kuran, d.ad); }).catch(() => { /* ad gelmezse genel başlık kalır */ });
+</script>
+</body>
+</html>
